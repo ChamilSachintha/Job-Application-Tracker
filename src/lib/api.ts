@@ -215,25 +215,76 @@ export const api = {
     previousStatus?: ApplicationStatus
   ): Promise<Application> {
     const now = new Date().toISOString();
+
+    const nullableString = (val?: string | null) => {
+      const trimmed = val?.trim();
+      return trimmed ? trimmed : null;
+    };
+
     const updatePayload: Partial<Application> = {
-      ...formData,
       updated_at: now,
     };
 
-    if (isSupabaseConfigured && supabase) {
-      try {
-        const { data, error } = await supabase
-          .from('applications')
-          .update(updatePayload)
-          .eq('id', id)
-          .select()
-          .single();
+    if (formData.company_name !== undefined)
+      updatePayload.company_name = formData.company_name.trim();
+    if (formData.company_logo !== undefined)
+      updatePayload.company_logo = nullableString(formData.company_logo);
+    if (formData.position !== undefined)
+      updatePayload.position = formData.position.trim();
+    if (formData.website !== undefined)
+      updatePayload.website = nullableString(formData.website);
+    if (formData.linkedin_url !== undefined)
+      updatePayload.linkedin_url = nullableString(formData.linkedin_url);
+    if (formData.facebook_url !== undefined)
+      updatePayload.facebook_url = nullableString(formData.facebook_url);
+    if (formData.other_social_url !== undefined)
+      updatePayload.other_social_url = nullableString(formData.other_social_url);
+    if (formData.applied_email !== undefined)
+      updatePayload.applied_email = nullableString(formData.applied_email);
+    if (formData.application_source !== undefined)
+      updatePayload.application_source = nullableString(formData.application_source);
+    if (formData.job_posting_url !== undefined)
+      updatePayload.job_posting_url = nullableString(formData.job_posting_url);
+    if (formData.applied_date !== undefined)
+      updatePayload.applied_date = nullableString(formData.applied_date);
+    if (formData.status !== undefined)
+      updatePayload.status = formData.status;
+    if (formData.interview_date !== undefined)
+      updatePayload.interview_date = nullableString(formData.interview_date);
+    if (formData.interview_time !== undefined)
+      updatePayload.interview_time = nullableString(formData.interview_time);
+    if (formData.interview_type !== undefined)
+      updatePayload.interview_type = nullableString(formData.interview_type);
+    if (formData.interview_link !== undefined)
+      updatePayload.interview_link = nullableString(formData.interview_link);
+    if (formData.interview_location !== undefined)
+      updatePayload.interview_location = nullableString(formData.interview_location);
+    if (formData.contact_person !== undefined)
+      updatePayload.contact_person = nullableString(formData.contact_person);
+    if (formData.expected_salary !== undefined)
+      updatePayload.expected_salary = nullableString(formData.expected_salary);
+    if (formData.offered_salary !== undefined)
+      updatePayload.offered_salary = nullableString(formData.offered_salary);
+    if (formData.follow_up_date !== undefined)
+      updatePayload.follow_up_date = nullableString(formData.follow_up_date);
+    if (formData.notes !== undefined)
+      updatePayload.notes = nullableString(formData.notes);
 
-        if (!error && data) {
-          return data as Application;
-        }
-      } catch (err) {
-        console.warn('Supabase update failed, updating locally:', err);
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase
+        .from('applications')
+        .update(updatePayload)
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Supabase update failed:', error);
+        throw new Error(error.message);
+      }
+
+      if (data) {
+        return data as Application;
       }
     }
 

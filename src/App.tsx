@@ -247,7 +247,8 @@ export const AppContent: React.FC = () => {
       }
     } catch (err) {
       console.error(err);
-      showToast('Error saving application', 'error');
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      showToast(`Error saving application: ${message}`, 'error');
       throw err;
     }
   };
