@@ -52,6 +52,8 @@ const EXPECTED_SALARY_OPTIONS = [
   'Rs. 150,000',
 ];
 
+const SALARY_OTHER_VALUE = '__other__';
+
 export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   isOpen,
   onClose,
@@ -84,11 +86,21 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
     notes: '',
   });
 
+  const [salarySelection, setSalarySelection] = useState<string>('Rs. 180,000');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (initialData && mode === 'edit') {
+      const existingSalary = initialData.expected_salary?.trim() || '';
+      if (!existingSalary) {
+        setSalarySelection('');
+      } else if (EXPECTED_SALARY_OPTIONS.includes(existingSalary)) {
+        setSalarySelection(existingSalary);
+      } else {
+        setSalarySelection(SALARY_OTHER_VALUE);
+      }
+
       setFormData({
         company_name: initialData.company_name || '',
         company_logo: initialData.company_logo || '',
@@ -108,12 +120,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
         interview_link: initialData.interview_link || '',
         interview_location: initialData.interview_location || '',
         contact_person: initialData.contact_person || '',
-        expected_salary: initialData.expected_salary || 'Rs. 180,000',
+        expected_salary: existingSalary,
         offered_salary: initialData.offered_salary || '',
         follow_up_date: initialData.follow_up_date || '',
         notes: initialData.notes || '',
       });
     } else {
+      setSalarySelection('Rs. 180,000');
       setFormData({
         company_name: '',
         company_logo: '',
@@ -536,24 +549,43 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   Expected Salary
                 </label>
                 <select
-                  value={formData.expected_salary}
-                  onChange={(e) =>
-                    setFormData({ ...formData, expected_salary: e.target.value })
-                  }
+                  value={salarySelection}
+                  onChange={(e) => {
+                    const selected = e.target.value;
+                    setSalarySelection(selected);
+                    if (selected === SALARY_OTHER_VALUE) {
+                      setFormData({
+                        ...formData,
+                        expected_salary:
+                          EXPECTED_SALARY_OPTIONS.includes(formData.expected_salary || '')
+                            ? ''
+                            : formData.expected_salary || '',
+                      });
+                    } else {
+                      setFormData({ ...formData, expected_salary: selected });
+                    }
+                  }}
                   className="w-full text-sm py-2 px-3 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium cursor-pointer"
                 >
-                  {formData.expected_salary &&
-                    !EXPECTED_SALARY_OPTIONS.includes(formData.expected_salary) && (
-                      <option value={formData.expected_salary}>
-                        {formData.expected_salary}
-                      </option>
-                    )}
+                  <option value="">Not Specified</option>
                   {EXPECTED_SALARY_OPTIONS.map((sal) => (
                     <option key={sal} value={sal}>
                       {sal}
                     </option>
                   ))}
+                  <option value={SALARY_OTHER_VALUE}>Other</option>
                 </select>
+                {salarySelection === SALARY_OTHER_VALUE && (
+                  <input
+                    type="text"
+                    placeholder="e.g. Rs. 300,000 or $3,000/mo"
+                    value={formData.expected_salary}
+                    onChange={(e) =>
+                      setFormData({ ...formData, expected_salary: e.target.value })
+                    }
+                    className="mt-2 w-full text-sm py-2 px-3 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                  />
+                )}
               </div>
 
               <div>
